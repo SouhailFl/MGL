@@ -1,0 +1,55 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // DATABASE_URL is set in .env — resolves via %USERNAME% dynamically
+  url      = env("DATABASE_URL")
+}
+
+// ─── GAME ENTRY ────────────────────────────────────────────────────────────────
+model GameEntry {
+  id           Int      @id @default(autoincrement())
+  profile      String   // "floki" | "keitasu"
+  igdbId       Int?     // nullable — allows fully manual entries
+  title        String
+  coverUrl     String?  // auto-fetched or manually overridden
+  customCover  String?  // manual poster URL override
+  status       String   // "playing" | "backlog" | "completed" | "plan_to_play" | "favorites"
+  rating       Float?   // 0–10
+  hoursPlayed  Float?
+  notes        String?
+  genres       String?  // JSON array stored as string e.g. '["RPG","Action"]'
+  releaseYear  Int?
+  developer    String?
+  publisher    String?
+  igdbRating   Float?
+  addedAt      DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([profile, status])
+  @@index([igdbId])
+}
+
+// ─── USER PROFILE SETTINGS ─────────────────────────────────────────────────────
+model UserProfile {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique  // "floki" | "keitasu"
+  theme     String   @default("cyberpunk")  // "cyberpunk" | "midnight" | "retro"
+  avatarUrl String?
+  bio       String?
+  updatedAt DateTime @updatedAt
+}
+
+// ─── ACTIVITY LOG ──────────────────────────────────────────────────────────────
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  profile   String
+  action    String   // "added" | "completed" | "rated" | "dropped"
+  gameTitle String
+  details   String?
+  createdAt DateTime @default(now())
+}
